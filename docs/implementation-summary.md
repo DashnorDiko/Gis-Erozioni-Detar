@@ -1,59 +1,82 @@
 # GeoCoast AL - Implementation Summary
 
-## Çfare u implementua
-- Dashboard full-screen me ndarje 3-seksioneshe:
-  - Navbar (`h-16`)
-  - Sidebar (`w-96`, scrollable)
-  - Map area (`flex-1`)
-- UI ne shqip me stil modern (slate/gray, borders te pastra, kartela analitike).
-- Harta Leaflet me:
-  - Qender default `[41.55, 19.50]`
-  - Zoom default `9`
-  - Basemap ESRI Satellite (default) dhe OSM me layer control
-  - MiniMap poshte majtas
-- Layer groups:
-  - Erozioni Bregdetar (polyline e kuqe dashed)
-  - Cilesia e Ujit (marker rrethor me semantike ngjyrash)
-- Sidebar interaktiv:
-  - Rajonet Lezhe/Durres me statistika
-  - Nenzona me butona dhe `flyTo` ne harten kryesore
-  - Legjende harte
+## Qellimi i integrimit
+Ky dokument konsolidon rezultatin e punes se Agjenteve 1-3 dhe validimin final te Agentit 4, duke ruajtur arkitekturen ekzistuese te aplikacionit.
 
-## Struktura kryesore e file-ve
-- `src/App.tsx`
-- `src/components/layout/Navbar.tsx`
-- `src/components/layout/Sidebar.tsx`
-- `src/components/map/MapView.tsx`
-- `src/components/map/LayerToggles.tsx`
-- `src/components/map/ErosionLayer.tsx`
-- `src/components/map/WaterQualityLayer.tsx`
-- `src/components/map/MiniMap.tsx`
-- `src/data/mockGeoData.ts`
-- `src/types/gis.ts`
-- `src/lib/mapFocus.ts`
-- `src/lib/leafletIconFix.ts`
+## Kontributet e Agjenteve 1-3
+- **Agent 1 (Setup/Core)**
+  - Inicializim i projektit me React + Vite + TypeScript.
+  - Konfigurim i Tailwind CSS dhe struktures baze se layout-it.
+  - Definim i tipeve kryesore GIS dhe datasets `mock`.
+- **Agent 2 (Map/Layers)**
+  - Implementim i hartes Leaflet me ESRI/OSM base layers.
+  - Implementim i layer-eve te erozionit dhe cilesise se ujit.
+  - Shtim i minimap dhe rregullim i ikonave default te Leaflet.
+- **Agent 3 (Sidebar/UI + FlyTo)**
+  - Ndertim i sidebar-it me rajone dhe nen-zona.
+  - Lidhje e klikimeve te UI me fokusimin e hartes (`flyTo`).
+  - Shtim i legjendes dhe permiresim i prezantimit vizual ne shqip.
+
+## Cfare u implementua ne produkt
+- Dashboard full-screen me 3 zona:
+  - `Navbar` (header)
+  - `Sidebar` (panel i majte, scrollable)
+  - `MapView` (zona kryesore e hartes)
+- Harta Leaflet me:
+  - qender default `[41.55, 19.50]`
+  - zoom default `9`
+  - kontroll layer-ash ne cepin e djathte lart
+  - minimap orientues ne cepin e majte poshte
+- Dy overlay-e funksionale:
+  - `Erozioni Bregdetar` (polyline e kuqe, popup informues)
+  - `Cilesia e Ujit` (circle markers me status semantik)
+- Sidebar interaktiv me:
+  - karta rajonesh (`Qarku Lezhe`, `Qarku Durres`)
+  - butona nen-zonash
+  - event flow per fokusim ne harte me `flyTo`
 
 ## Komandat kryesore
 ```bash
 npm install
-npm run dev
+npm run lint
 npm run build
+npm run dev
+npm run preview
 ```
 
-## Kontributet sipas roleve (1-3)
-- Setup/Core:
-  - scaffold React+Vite+TS
-  - konfigurim Tailwind
-  - strukturim i module-ve
-- Map/Layers:
-  - map controls, basemap, overlays, minimap
-  - icon fix i Leaflet
-- Sidebar/UI:
-  - karta rajonesh, nenzona, legjende
-  - event flow per fokusim ne harte
+## Final file structure overview
+```text
+docs/
+  agents/
+    agent-1-setup.md
+    agent-2-map-layers.md
+    agent-3-sidebar-ui.md
+    agent-4-validation-docs.md
+  implementation-summary.md
+src/
+  App.tsx
+  main.tsx
+  components/
+    layout/
+      Navbar.tsx
+      Sidebar.tsx
+    map/
+      MapView.tsx
+      LayerToggles.tsx
+      ErosionLayer.tsx
+      WaterQualityLayer.tsx
+      MiniMap.tsx
+  data/
+    mockGeoData.ts
+  lib/
+    leafletIconFix.ts
+    mapFocus.ts
+  types/
+    gis.ts
+```
 
 ## Hapat e ardhshem
-1. Integrim me burime reale te te dhenave (API/DB).
-2. Kalim nga mock arrays ne GeoJSON me metadata kohore.
-3. Filtra kohore, panel KPI, dhe eksport raporte.
-4. Auth dhe role per monitorim institucional.
+1. **API reale**: zevendesim i te dhenave `mock` me burime reale (sensor/monitorim).
+2. **GeoJSON**: kalim i segmenteve dhe entiteteve ne struktura GeoJSON.
+3. **Time filters**: filtra kohore per trendet historike dhe krahasim periudhash.
+4. Opsionale ne faze pasuese: KPI panel me metrika dhe eksport raporte.
