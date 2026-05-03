@@ -1,0 +1,66 @@
+[
+  {
+    "rowNumber": 2,
+    "raw": {
+      "observationId": "SH-002",
+      "zoneName": "Tale",
+      "observedAt": "2026-04-18",
+      "coordinates": [
+        [
+          101.715,
+          19.575
+        ],
+        [
+          41.71,
+          19.58
+        ]
+      ],
+      "source": "geojson"
+    },
+    "reasons": [
+      {
+        "code": "INVALID_COORDINATE_BOUNDS",
+        "message": "Koordinata e pikës 1 ka latitude jashtë kufijve: 101.715.",
+        "field": "coordinates",
+        "value": [
+          101.715,
+          19.575
+        ]
+      }
+    ]
+  },
+  {
+    "rowNumber": 3,
+    "raw": {
+      "observationId": "SH-001",
+      "zoneName": "Kuna-Vain",
+      "observedAt": "2026-04-18",
+      "coordinates": [
+        [
+          41.785,
+          19.555
+        ],
+        [
+          41.776,
+          19.565
+        ],
+        [
+          41.765,
+          19.575
+        ]
+      ],
+      "source": "geojson"
+    },
+    "reasons": [
+      {
+        "code": "DUPLICATE_ROW",
+        "message": "Rreshti është duplikat ekzakt i një rreshti të mëparshëm."
+      },
+      {
+        "code": "DUPLICATE_ENTITY",
+        "message": "Kombinimi observationId + observedAt është duplikat në batch.",
+        "field": "observationId"
+      }
+    ]
+  }
+]

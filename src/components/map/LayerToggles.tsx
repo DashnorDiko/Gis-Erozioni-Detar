@@ -1,10 +1,16 @@
 import { LayersControl, TileLayer } from 'react-leaflet'
+import type { ErosionSegmentAnalytics, WaterStationAnalytics } from '../../types/gis'
 import { ErosionLayer } from './ErosionLayer'
 import { WaterQualityLayer } from './WaterQualityLayer'
 
 const { BaseLayer, Overlay } = LayersControl
 
-export function LayerToggles() {
+interface LayerTogglesProps {
+  segmentetErozionit: ErosionSegmentAnalytics[]
+  stacionetUjit: WaterStationAnalytics[]
+}
+
+export function LayerToggles({ segmentetErozionit, stacionetUjit }: LayerTogglesProps) {
   return (
     <LayersControl position="topright">
       <BaseLayer checked name="Satelit (ESRI)">
@@ -20,10 +26,10 @@ export function LayerToggles() {
         />
       </BaseLayer>
       <Overlay checked name="Erozioni Bregdetar">
-        <ErosionLayer />
+        <ErosionLayer segmentet={segmentetErozionit} />
       </Overlay>
       <Overlay checked name="Cilësia e Ujit">
-        <WaterQualityLayer />
+        <WaterQualityLayer stacionet={stacionetUjit} />
       </Overlay>
     </LayersControl>
   )

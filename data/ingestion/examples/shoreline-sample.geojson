@@ -1,0 +1,52 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "observationId": "SH-001",
+        "zoneName": "Kuna-Vain",
+        "observedAt": "2026-04-18"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [19.555, 41.785],
+          [19.565, 41.776],
+          [19.575, 41.765]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "observationId": "SH-002",
+        "zoneName": "Tale",
+        "observedAt": "2026-04-18"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [19.575, 101.715],
+          [19.58, 41.71]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "observationId": "SH-001",
+        "zoneName": "Kuna-Vain",
+        "observedAt": "2026-04-18"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [19.555, 41.785],
+          [19.565, 41.776],
+          [19.575, 41.765]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+[
+  {
+    "rowNumber": 4,
+    "raw": {
+      "station_id": "ST-002",
+      "station_name": "Kuna-Vain",
+      "observed_at": "2026-04-20",
+      "latitude": "41.77",
+      "longitude": "19.57",
+      "ph": "7.8",
+      "dissolved_oxygen": "5.9",
+      "turbidity": "5.1",
+      "nitrate": "1.8"
+    },
+    "reasons": [
+      {
+        "code": "DUPLICATE_ROW",
+        "message": "Rreshti është duplikat ekzakt i një rreshti të mëparshëm."
+      },
+      {
+        "code": "DUPLICATE_ENTITY",
+        "message": "Kombinimi stationId + observedAt është duplikat në këtë batch.",
+        "field": "stationId"
+      }
+    ]
+  },
+  {
+    "rowNumber": 5,
+    "raw": {
+      "station_id": "ST-003",
+      "station_name": "Tale",
+      "observed_at": "2026-13-01",
+      "latitude": "41.705",
+      "longitude": "19.585",
+      "ph": "7.7",
+      "dissolved_oxygen": "5.5",
+      "turbidity": "6.0",
+      "nitrate": "2.5"
+    },
+    "reasons": [
+      {
+        "code": "INVALID_DATE_FORMAT",
+        "message": "Data duhet të jetë në format ISO (p.sh. 2026-04-20).",
+        "field": "observedAt",
+        "value": "2026-13-01"
+      }
+    ]
+  },
+  {
+    "rowNumber": 6,
+    "raw": {
+      "station_id": "ST-004",
+      "station_name": "Lalzi",
+      "observed_at": "2026-04-20",
+      "latitude": "141.52",
+      "longitude": "19.50",
+      "ph": "8.0",
+      "dissolved_oxygen": "6.1",
+      "turbidity": "2.9",
+      "nitrate": "1.2"
+    },
+    "reasons": [
+      {
+        "code": "INVALID_COORDINATE_BOUNDS",
+        "message": "Koordinata latitude=141.52 është jashtë kufijve (-90..90).",
+        "field": "latitude",
+        "value": 141.52
+      }
+    ]
+  },
+  {
+    "rowNumber": 7,
+    "raw": {
+      "station_id": "ST-005",
+      "station_name": "Golem",
+      "observed_at": "2026-04-21",
+      "latitude": "41.28",
+      "longitude": "19.49",
+      "ph": "16",
+      "dissolved_oxygen": "5.4",
+      "turbidity": "4.3",
+      "nitrate": "2.0"
+    },
+    "reasons": [
+      {
+        "code": "OUT_OF_DOMAIN_RANGE",
+        "message": "Vlera ph=16 është jashtë intervalit të lejuar (0..14).",
+        "field": "ph",
+        "value": 16
+      }
+    ]
+  }
+]

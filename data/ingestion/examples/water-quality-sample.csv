@@ -1,0 +1,7 @@
+station_id,station_name,observed_at,latitude,longitude,ph,dissolved_oxygen,turbidity,nitrate
+ST-001,Shëngjin Qendër,2026-04-20,41.81,19.59,8.1,6.4,3.2,2.1
+ST-002,Kuna-Vain,2026-04-20,41.77,19.57,7.8,5.9,5.1,1.8
+ST-002,Kuna-Vain,2026-04-20,41.77,19.57,7.8,5.9,5.1,1.8
+ST-003,Tale,2026-13-01,41.705,19.585,7.7,5.5,6.0,2.5
+ST-004,Lalzi,2026-04-20,141.52,19.50,8.0,6.1,2.9,1.2
+ST-005,Golem,2026-04-21,41.28,19.49,16,5.4,4.3,2.0

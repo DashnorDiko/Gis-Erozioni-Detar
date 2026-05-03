@@ -1,6 +1,14 @@
 import { Waves } from 'lucide-react'
+import { TimeFilter } from '../analytics/TimeFilter'
+import type { TimeRange } from '../../types/gis'
 
-export function Navbar() {
+interface NavbarProps {
+  timeRange: TimeRange
+  loading: boolean
+  onTimeRangeChange: (next: TimeRange) => void
+}
+
+export function Navbar({ timeRange, loading, onTimeRangeChange }: NavbarProps) {
   return (
     <header className="flex h-16 items-center justify-between border-b border-slate-700 bg-slate-900 px-6">
       <div className="flex items-center gap-3">
@@ -9,9 +17,12 @@ export function Navbar() {
         </div>
         <h1 className="text-lg font-semibold tracking-tight text-slate-50">GeoCoast AL</h1>
       </div>
-      <span className="rounded-full border border-cyan-400/40 bg-cyan-400/10 px-3 py-1 text-xs font-medium text-cyan-200">
-        Pamje Paraprake
-      </span>
+      <div className="flex items-center gap-3">
+        <TimeFilter value={timeRange} onChange={onTimeRangeChange} loading={loading} />
+        <span className="rounded-full border border-cyan-400/40 bg-cyan-400/10 px-3 py-1 text-xs font-medium text-cyan-200">
+          Pamje Paraprake
+        </span>
+      </div>
     </header>
   )
 }

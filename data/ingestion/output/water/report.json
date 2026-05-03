@@ -1,0 +1,17 @@
+{
+  "dataset": "water",
+  "inputFile": "C:\\Users\\luism\\OneDrive\\Desktop\\GIS Erozoioni Detar\\data\\ingestion\\examples\\water-quality-sample.csv",
+  "inputHash": "92814828ae03a46aae140f6a17df7c4112b9ddd0aec068cf60126c554d05ce29",
+  "processedAt": "2026-05-03T10:02:34.494Z",
+  "totalRows": 6,
+  "validRows": 2,
+  "rejectedRows": 4,
+  "skippedAsDuplicateRows": 2,
+  "reasonCodeCounts": {
+    "DUPLICATE_ROW": 1,
+    "DUPLICATE_ENTITY": 1,
+    "INVALID_DATE_FORMAT": 1,
+    "INVALID_COORDINATE_BOUNDS": 1,
+    "OUT_OF_DOMAIN_RANGE": 1
+  }
+}

@@ -1,6 +1,8 @@
 export type Coordinate = [number, number]
 
 export type WaterQualityStatus = 'Shkëlqyer' | 'Mjaftueshëm' | 'Dobët'
+export type TrendDirection = 'rritje' | 'ulje' | 'stabile'
+export type TimePreset = '7d' | '30d' | '90d' | 'custom'
 
 export interface ErosionSegment {
   id: string
@@ -40,4 +42,47 @@ export interface FocusTarget {
 
 export interface FocusRequest extends FocusTarget {
   id: number
+}
+
+export interface TimeRange {
+  nga: string
+  deri: string
+  preset: TimePreset
+}
+
+export interface WaterStationAnalytics extends WaterStation {
+  trend: TrendDirection
+  trendDelta: number
+  anomali: boolean
+}
+
+export interface ErosionSegmentAnalytics extends ErosionSegment {
+  ndryshimMetra: number
+  trend: TrendDirection
+  anomali: boolean
+}
+
+export interface SubZoneAnalytics extends SubZone {
+  ndryshimMetra: number
+  trend: TrendDirection
+  anomali: boolean
+}
+
+export interface RegionAnalytics extends RegionConfig {
+  trendUji: TrendDirection
+  ndryshimErozioniMetra: number
+  anomali: boolean
+  anomaliCount: number
+  statistika: string
+  nenZonaAnalytics: SubZoneAnalytics[]
+}
+
+export interface AnalyticsPayload {
+  gjeneruarNe: string
+  range: TimeRange
+  rajonet: RegionAnalytics[]
+  segmentetErozionit: ErosionSegmentAnalytics[]
+  stacionetUjit: WaterStationAnalytics[]
+  fallback: boolean
+  mesazh?: string
 }

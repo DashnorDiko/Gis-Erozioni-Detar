@@ -1,0 +1,22 @@
+[
+  {
+    "observationId": "SH-001",
+    "zoneName": "Kuna-Vain",
+    "observedAt": "2026-04-18",
+    "coordinates": [
+      [
+        41.785,
+        19.555
+      ],
+      [
+        41.776,
+        19.565
+      ],
+      [
+        41.765,
+        19.575
+      ]
+    ],
+    "source": "geojson"
+  }
+]

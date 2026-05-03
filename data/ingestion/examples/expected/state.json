@@ -1,0 +1,28 @@
+{
+  "entries": [
+    {
+      "key": "water:C:\\Users\\luism\\OneDrive\\Desktop\\GIS Erozoioni Detar\\data\\ingestion\\examples\\water-quality-sample.csv:92814828ae03a46aae140f6a17df7c4112b9ddd0aec068cf60126c554d05ce29",
+      "dataset": "water",
+      "inputFile": "C:\\Users\\luism\\OneDrive\\Desktop\\GIS Erozoioni Detar\\data\\ingestion\\examples\\water-quality-sample.csv",
+      "inputHash": "92814828ae03a46aae140f6a17df7c4112b9ddd0aec068cf60126c554d05ce29",
+      "processedAt": "2026-05-03T10:00:52.445Z",
+      "outputs": {
+        "cleanPath": "C:\\Users\\luism\\OneDrive\\Desktop\\GIS Erozoioni Detar\\data\\ingestion\\examples\\expected\\water\\clean.json",
+        "rejectedPath": "C:\\Users\\luism\\OneDrive\\Desktop\\GIS Erozoioni Detar\\data\\ingestion\\examples\\expected\\water\\rejected.json",
+        "reportPath": "C:\\Users\\luism\\OneDrive\\Desktop\\GIS Erozoioni Detar\\data\\ingestion\\examples\\expected\\water\\report.json"
+      }
+    },
+    {
+      "key": "shoreline:C:\\Users\\luism\\OneDrive\\Desktop\\GIS Erozoioni Detar\\data\\ingestion\\examples\\shoreline-sample.geojson:8776bd1d32cb8b3990c55b9d2270718dc6f6249ad1273625178bb766f20a4736",
+      "dataset": "shoreline",
+      "inputFile": "C:\\Users\\luism\\OneDrive\\Desktop\\GIS Erozoioni Detar\\data\\ingestion\\examples\\shoreline-sample.geojson",
+      "inputHash": "8776bd1d32cb8b3990c55b9d2270718dc6f6249ad1273625178bb766f20a4736",
+      "processedAt": "2026-05-03T10:00:52.463Z",
+      "outputs": {
+        "cleanPath": "C:\\Users\\luism\\OneDrive\\Desktop\\GIS Erozoioni Detar\\data\\ingestion\\examples\\expected\\shoreline\\clean.json",
+        "rejectedPath": "C:\\Users\\luism\\OneDrive\\Desktop\\GIS Erozoioni Detar\\data\\ingestion\\examples\\expected\\shoreline\\rejected.json",
+        "reportPath": "C:\\Users\\luism\\OneDrive\\Desktop\\GIS Erozoioni Detar\\data\\ingestion\\examples\\expected\\shoreline\\report.json"
+      }
+    }
+  ]
+}

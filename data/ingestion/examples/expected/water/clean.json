@@ -1,0 +1,24 @@
+[
+  {
+    "stationId": "ST-001",
+    "stationName": "Shëngjin Qendër",
+    "observedAt": "2026-04-20",
+    "latitude": 41.81,
+    "longitude": 19.59,
+    "ph": 8.1,
+    "dissolvedOxygenMgL": 6.4,
+    "turbidityNtu": 3.2,
+    "nitrateMgL": 2.1
+  },
+  {
+    "stationId": "ST-002",
+    "stationName": "Kuna-Vain",
+    "observedAt": "2026-04-20",
+    "latitude": 41.77,
+    "longitude": 19.57,
+    "ph": 7.8,
+    "dissolvedOxygenMgL": 5.9,
+    "turbidityNtu": 5.1,
+    "nitrateMgL": 1.8
+  }
+]
