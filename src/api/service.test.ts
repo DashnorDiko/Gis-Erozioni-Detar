@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ApiHttpError } from './errors'
-import { getMetrics, getShoreline, getStations, getWaterMeasurements } from './service'
+import { EROSION_SAMPLES, SHORELINE_CORRIDOR_POINTS, WATER_SAMPLES } from './realDataset'
+import { getMetrics, getShoreline, getStations, getTimeAnalytics, getWaterMeasurements } from './service'
 
 describe('getStations', () => {
   it('returns seeded station list', () => {
@@ -65,5 +66,41 @@ describe('getMetrics', () => {
     expect(result.measurementsCount).toBeGreaterThan(0)
     expect(result.from).toMatch(/Z$/)
     expect(result.to).toMatch(/Z$/)
+  })
+})
+
+describe('getTimeAnalytics', () => {
+  it('hydrates water samples into 2014/2024 comparison years', () => {
+    const years = new Set(WATER_SAMPLES.map((sample) => new Date(sample.observedAt).getUTCFullYear()))
+    expect(years).toEqual(new Set([2014, 2024]))
+    expect(WATER_SAMPLES.length).toBe(14)
+    expect(new Set(WATER_SAMPLES.map((sample) => sample.stationId)).size).toBe(7)
+  })
+
+  it('keeps erosion fallback as two-year baseline/current pairs', () => {
+    const years = new Set(EROSION_SAMPLES.map((sample) => new Date(sample.observedAt).getUTCFullYear()))
+    expect(years).toEqual(new Set([2014, 2024]))
+    expect(new Set(EROSION_SAMPLES.map((sample) => `${sample.regionId}:${sample.subZone}`)).size).toBe(7)
+    expect(EROSION_SAMPLES.length).toBe(14)
+  })
+
+  it('returns interpolated shoreline-wide analytics payload', () => {
+    const result = getTimeAnalytics(new Date('2026-04-01T00:00:00.000Z'), new Date('2026-05-03T23:59:59.999Z'))
+
+    expect(result.fallback).toBe(false)
+    expect(result.range.nga.startsWith('2014-')).toBe(true)
+    expect(result.range.deri.startsWith('2024-')).toBe(true)
+    expect(result.stacionetUjit.length).toBe(SHORELINE_CORRIDOR_POINTS.length)
+    expect(result.segmentetErozionit.length).toBe(SHORELINE_CORRIDOR_POINTS.length - 1)
+    expect(result.rajonet.map((region) => region.id)).toEqual(expect.arrayContaining(['durres', 'lezhe']))
+  })
+
+  it('builds interpolated stations and segments from corridor coordinates', () => {
+    const result = getTimeAnalytics(new Date('2026-04-01T00:00:00.000Z'), new Date('2026-05-03T23:59:59.999Z'))
+
+    expect(result.stacionetUjit.map((station) => station.koordinata)).toEqual(SHORELINE_CORRIDOR_POINTS)
+    expect(result.segmentetErozionit.map((segment) => segment.koordinata)).toEqual(
+      SHORELINE_CORRIDOR_POINTS.slice(0, -1).map((start, index) => [start, SHORELINE_CORRIDOR_POINTS[index + 1]]),
+    )
   })
 })

@@ -1,4 +1,4 @@
-import type { MetricsQuery, ShorelineQuery, WaterMeasurementQuery } from './contracts'
+import type { MetricsQuery, ShorelineQuery, TimeAnalyticsQuery, WaterMeasurementQuery } from './contracts'
 import { ApiHttpError } from './errors'
 
 const DEFAULT_WINDOW_DAYS = 365
@@ -108,6 +108,25 @@ export function parseMetricsQuery(search: URLSearchParams): MetricsQuery {
   const region = search.get('region') ?? undefined
 
   return { from, to, region }
+}
+
+export function parseTimeAnalyticsQuery(search: URLSearchParams): TimeAnalyticsQuery {
+  const nga = parseIsoDate(search.get('nga'), 'nga') ?? parseIsoDate(search.get('from'), 'from')
+  const deri = parseIsoDate(search.get('deri'), 'deri') ?? parseIsoDate(search.get('to'), 'to')
+
+  if (!nga || !deri) {
+    throw new ApiHttpError(
+      400,
+      'INVALID_RANGE',
+      'Query params "nga" and "deri" are required (or fallback aliases "from" and "to").',
+    )
+  }
+
+  if (nga > deri) {
+    throw new ApiHttpError(400, 'INVALID_RANGE', 'Query param "nga" must be earlier than or equal to "deri".')
+  }
+
+  return { nga, deri }
 }
 
 export function paginate<T>(items: T[], limit: number, offset: number): { data: T[]; total: number; hasMore: boolean } {

@@ -26,6 +26,33 @@ function countReasons(reasonCounts: Partial<Record<IngestionReasonCode, number>>
   })
 }
 
+function hasWaterCoverageGaps(rows: WaterQualityRecord[]): boolean {
+  if (rows.length < 4) {
+    return false
+  }
+
+  const latitudes = rows.map((row) => row.latitude)
+  const longitudes = rows.map((row) => row.longitude)
+  const latSpan = Math.max(...latitudes) - Math.min(...latitudes)
+  const lngSpan = Math.max(...longitudes) - Math.min(...longitudes)
+
+  return latSpan < 0.25 || lngSpan < 0.08
+}
+
+function hasShorelineCoverageGaps(rows: ShorelineObservationRecord[]): boolean {
+  if (rows.length < 4) {
+    return false
+  }
+
+  const points = rows.flatMap((row) => row.coordinates)
+  const latitudes = points.map((point) => point[0])
+  const longitudes = points.map((point) => point[1])
+  const latSpan = Math.max(...latitudes) - Math.min(...latitudes)
+  const lngSpan = Math.max(...longitudes) - Math.min(...longitudes)
+
+  return latSpan < 0.25 || lngSpan < 0.08
+}
+
 export function ingestWaterQualityDataset(
   inputFile: string,
   inputHash: string,
@@ -58,6 +85,9 @@ export function ingestWaterQualityDataset(
 
   const processedAt = new Date().toISOString()
   const duplicateCount = (reasonCodeCounts.DUPLICATE_ROW ?? 0) + (reasonCodeCounts.DUPLICATE_ENTITY ?? 0)
+  if (hasWaterCoverageGaps(cleanRows)) {
+    reasonCodeCounts.INSUFFICIENT_SPATIAL_COVERAGE = (reasonCodeCounts.INSUFFICIENT_SPATIAL_COVERAGE ?? 0) + 1
+  }
 
   return {
     result: {
@@ -112,6 +142,9 @@ export function ingestShorelineDataset(
 
   const processedAt = new Date().toISOString()
   const duplicateCount = (reasonCodeCounts.DUPLICATE_ROW ?? 0) + (reasonCodeCounts.DUPLICATE_ENTITY ?? 0)
+  if (hasShorelineCoverageGaps(cleanRows)) {
+    reasonCodeCounts.INSUFFICIENT_SPATIAL_COVERAGE = (reasonCodeCounts.INSUFFICIENT_SPATIAL_COVERAGE ?? 0) + 1
+  }
 
   return {
     result: {

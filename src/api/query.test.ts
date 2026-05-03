@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ApiHttpError } from './errors'
-import { parseMetricsQuery, parseShorelineQuery, parseWaterMeasurementQuery } from './query'
+import { parseMetricsQuery, parseShorelineQuery, parseTimeAnalyticsQuery, parseWaterMeasurementQuery } from './query'
 
 describe('parseWaterMeasurementQuery', () => {
   it('parses explicit filters', () => {
@@ -52,5 +52,22 @@ describe('parseMetricsQuery', () => {
   it('supports optional region', () => {
     const result = parseMetricsQuery(new URLSearchParams({ region: 'durres' }))
     expect(result.region).toBe('durres')
+  })
+})
+
+describe('parseTimeAnalyticsQuery', () => {
+  it('parses nga/deri params', () => {
+    const result = parseTimeAnalyticsQuery(
+      new URLSearchParams({
+        nga: '2026-04-01T00:00:00.000Z',
+        deri: '2026-05-01T00:00:00.000Z',
+      }),
+    )
+    expect(result.nga.toISOString()).toBe('2026-04-01T00:00:00.000Z')
+    expect(result.deri.toISOString()).toBe('2026-05-01T00:00:00.000Z')
+  })
+
+  it('rejects missing range params', () => {
+    expect(() => parseTimeAnalyticsQuery(new URLSearchParams())).toThrow(ApiHttpError)
   })
 })

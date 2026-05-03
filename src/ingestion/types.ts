@@ -11,6 +11,7 @@ export type IngestionReasonCode =
   | 'INVALID_GEOJSON'
   | 'INVALID_GEOMETRY_TYPE'
   | 'INVALID_FIELD_TYPE'
+  | 'INSUFFICIENT_SPATIAL_COVERAGE'
 
 export interface ValidationIssue {
   code: IngestionReasonCode

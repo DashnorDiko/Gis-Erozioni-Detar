@@ -2,6 +2,7 @@ import type { MetricsQuery, ShorelineQuery, WaterMeasurementQuery } from './cont
 import { buildMetrics, REGIONS, SHORELINE_SNAPSHOTS, STATIONS, WATER_MEASUREMENTS } from './data'
 import { ApiHttpError } from './errors'
 import { paginate } from './query'
+import { getInterpolatedTimeAnalytics } from './timeAnalytics'
 
 function isWithinDateRange(isoDate: string, from: Date, to: Date): boolean {
   const value = new Date(isoDate)
@@ -96,4 +97,8 @@ export function getMetrics(query: MetricsQuery) {
   })
 
   return buildMetrics(region, query.from.toISOString(), query.to.toISOString(), measurements, shorelineSnapshots)
+}
+
+export function getTimeAnalytics(nga: Date, deri: Date) {
+  return getInterpolatedTimeAnalytics({ nga, deri })
 }

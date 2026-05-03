@@ -85,3 +85,8 @@ export interface MetricsQuery {
   to: Date
   region?: string
 }
+
+export interface TimeAnalyticsQuery {
+  nga: Date
+  deri: Date
+}

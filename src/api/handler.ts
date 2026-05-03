@@ -1,7 +1,7 @@
 import type { ApiErrorBody } from './contracts'
 import { ApiHttpError } from './errors'
-import { parseMetricsQuery, parseShorelineQuery, parseWaterMeasurementQuery } from './query'
-import { getMetrics, getShoreline, getStations, getWaterMeasurements } from './service'
+import { parseMetricsQuery, parseShorelineQuery, parseTimeAnalyticsQuery, parseWaterMeasurementQuery } from './query'
+import { getMetrics, getShoreline, getStations, getTimeAnalytics, getWaterMeasurements } from './service'
 
 interface ApiRequestLike {
   method?: string
@@ -86,6 +86,13 @@ export function handleApiRequest(req: ApiRequestLike, res: ApiResponseLike): boo
       const query = parseMetricsQuery(url.searchParams)
       const result = getMetrics(query)
       writeJson(res, 200, { data: result })
+      return true
+    }
+
+    if (path === '/api/analytics' || path === '/api/analytics/time-window') {
+      const query = parseTimeAnalyticsQuery(url.searchParams)
+      const result = getTimeAnalytics(query.nga, query.deri)
+      writeJson(res, 200, result)
       return true
     }
   } catch (err) {
