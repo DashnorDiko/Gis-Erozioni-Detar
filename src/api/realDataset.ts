@@ -1,5 +1,6 @@
-import type { Coordinate, RegionConfig, TimeRange, WaterQualityStatus } from '../types/gis'
+import type { Coordinate, RegionConfig, ShorelineFeature, TimeRange, WaterQualityStatus } from '../types/gis'
 import waterQualityDatasetJson from '../../data/ingestion/Instat1_20260503-202008.json'
+import shorelineDatasetJson from '../../data/ingestion/datset-instat/shoreline-albania-real.json'
 
 export interface WaterQualitySample {
   stationId: string
@@ -18,6 +19,14 @@ export interface ErosionSample {
   coordinate: Coordinate
   observedAt: string
   erosionDistanceM: number
+}
+
+interface GeoJsonLineFeature {
+  properties?: Record<string, unknown>
+  geometry?: {
+    type?: string
+    coordinates?: unknown
+  }
 }
 
 export const SHORELINE_CORRIDOR_POINTS: Coordinate[] = [
@@ -389,6 +398,96 @@ export const EROSION_SAMPLES: ErosionSample[] = [
   { observationId: 'ero-tale-2014', regionId: 'lezhe', subZone: 'tale', coordinate: [41.707, 19.57], observedAt: '2014-07-15T11:20:00.000Z', erosionDistanceM: 2.0 },
   { observationId: 'ero-tale-2024', regionId: 'lezhe', subZone: 'tale', coordinate: [41.707, 19.57], observedAt: '2024-07-15T11:20:00.000Z', erosionDistanceM: 2.45 },
 ]
+
+function coordinatesFromGeoJson(raw: unknown): Coordinate[] {
+  if (!Array.isArray(raw)) {
+    return []
+  }
+
+  if (raw.length === 0) {
+    return []
+  }
+
+  const first = raw[0]
+  if (Array.isArray(first) && typeof first[0] === 'number') {
+    return (raw as number[][])
+      .filter((point) => point.length >= 2 && Number.isFinite(point[0]) && Number.isFinite(point[1]))
+      .map(([lng, lat]) => [lat, lng])
+  }
+
+  if (Array.isArray(first) && Array.isArray(first[0])) {
+    const firstLine = first as number[][]
+    return firstLine
+      .filter((point) => point.length >= 2 && Number.isFinite(point[0]) && Number.isFinite(point[1]))
+      .map(([lng, lat]) => [lat, lng])
+  }
+
+  return []
+}
+
+function regionFromCoordinates(points: Coordinate[]): 'durres' | 'lezhe' {
+  if (points.length === 0) {
+    return 'durres'
+  }
+
+  const avgLat = points.reduce((sum, [lat]) => sum + lat, 0) / points.length
+  return avgLat >= 41.5 ? 'lezhe' : 'durres'
+}
+
+function toIsoDate(value: unknown): string {
+  if (typeof value !== 'string') {
+    return '2026-05-04'
+  }
+
+  const parsed = new Date(value)
+  if (Number.isNaN(parsed.getTime())) {
+    return '2026-05-04'
+  }
+
+  return parsed.toISOString().slice(0, 10)
+}
+
+function loadShorelineFeaturesFromDataset(): ShorelineFeature[] {
+  if (!shorelineDatasetJson || typeof shorelineDatasetJson !== 'object') {
+    return []
+  }
+
+  const root = shorelineDatasetJson as { type?: unknown; features?: unknown }
+  if (root.type !== 'FeatureCollection' || !Array.isArray(root.features)) {
+    return []
+  }
+
+  const features: ShorelineFeature[] = []
+  root.features.forEach((featureUnknown, index) => {
+    const feature = featureUnknown as GeoJsonLineFeature
+    const geometryType = feature.geometry?.type
+    if (geometryType !== 'LineString' && geometryType !== 'MultiLineString') {
+      return
+    }
+
+    const coordinates = coordinatesFromGeoJson(feature.geometry?.coordinates)
+    if (coordinates.length < 2) {
+      return
+    }
+
+    const properties = feature.properties ?? {}
+    const observationId = typeof properties.observationId === 'string' ? properties.observationId : `SH-ALB-${index + 1}`
+    const zoneName = typeof properties.zoneName === 'string' ? properties.zoneName : 'Albania Coastline'
+    const observedAt = toIsoDate(properties.observedAt)
+
+    features.push({
+      observationId,
+      zoneName,
+      observedAt,
+      regionId: regionFromCoordinates(coordinates),
+      coordinates,
+    })
+  })
+
+  return features
+}
+
+export const SHORELINE_FEATURES: ShorelineFeature[] = loadShorelineFeaturesFromDataset()
 
 export function timeRangeFromDates(nga: Date, deri: Date): TimeRange {
   return {

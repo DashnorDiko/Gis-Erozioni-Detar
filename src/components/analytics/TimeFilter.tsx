@@ -19,6 +19,27 @@ export function TimeFilter({ value, onChange, loading }: TimeFilterProps) {
 
   return (
     <div className="flex items-center gap-2">
+      <select
+        value={isCustom ? 'custom' : value.preset}
+        disabled={loading}
+        onChange={(event) => {
+          const nextPreset = event.target.value as TimePreset
+          if (nextPreset === 'custom') {
+            onChange({ ...value, preset: 'custom' })
+            return
+          }
+          onChange(rangeFromPreset(nextPreset))
+        }}
+        className="rounded-md border border-slate-700 bg-slate-900/80 px-2 py-1.5 text-xs text-slate-100 outline-none focus:border-cyan-400 lg:hidden"
+      >
+        {PRESET_OPTIONS.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.label}
+          </option>
+        ))}
+        <option value="custom">Periudhë</option>
+      </select>
+
       <div className="hidden items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/80 px-2 py-1.5 lg:flex">
         <CalendarRange className="h-4 w-4 text-cyan-200" />
         {PRESET_OPTIONS.map((option) => {

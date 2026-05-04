@@ -8,7 +8,7 @@ interface MiniMapProps {
 
 export function MiniMap({ center, zoom }: MiniMapProps) {
   return (
-    <div className="pointer-events-none absolute bottom-4 left-4 z-[500] h-32 w-40 overflow-hidden rounded-lg border border-slate-600 shadow-xl">
+    <div className="pointer-events-none absolute bottom-6 left-6 z-[500] h-32 w-44 overflow-hidden rounded-xl border border-slate-700 bg-slate-900/80 shadow-xl shadow-black/40">
       <MapContainer
         center={center}
         zoom={Math.max(zoom - 4, 4)}

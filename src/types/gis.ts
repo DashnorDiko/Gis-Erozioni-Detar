@@ -86,3 +86,25 @@ export interface AnalyticsPayload {
   fallback: boolean
   mesazh?: string
 }
+
+export interface ShorelineFeature {
+  observationId: string
+  zoneName: string
+  regionId: 'durres' | 'lezhe'
+  observedAt: string
+  coordinates: Coordinate[]
+}
+
+export interface ShorelineFilter {
+  regionId: 'all' | 'durres' | 'lezhe'
+  observationId: 'all' | string
+}
+
+export interface AdvancedAnalyticsFilters {
+  waterStatus: 'all' | WaterQualityStatus
+  waterTrend: 'all' | TrendDirection
+  erosionTrend: 'all' | TrendDirection
+  anomaliesOnly: boolean
+  erosionMin: number
+  erosionMax: number
+}

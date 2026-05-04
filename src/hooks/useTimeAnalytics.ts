@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchTimeAnalytics } from '../lib/analyticsApi'
-import { buildFallbackPayload } from '../lib/analyticsAdapter'
 import { normalizeRange } from '../lib/timeFilter'
 import type { AnalyticsPayload, TimeRange } from '../types/gis'
 
@@ -23,10 +22,21 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
   return debounced
 }
 
+function createEmptyPayload(range: TimeRange): AnalyticsPayload {
+  return {
+    gjeneruarNe: new Date().toISOString(),
+    range,
+    rajonet: [],
+    segmentetErozionit: [],
+    stacionetUjit: [],
+    fallback: false,
+  }
+}
+
 export function useTimeAnalytics(rangeInput: TimeRange): UseTimeAnalyticsState {
   const range = useMemo(() => normalizeRange(rangeInput), [rangeInput])
   const debouncedRange = useDebouncedValue(range, 350)
-  const [data, setData] = useState<AnalyticsPayload>(() => buildFallbackPayload(range))
+  const [data, setData] = useState<AnalyticsPayload>(() => createEmptyPayload(range))
   const [isLoading, setIsLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -43,14 +53,13 @@ export function useTimeAnalytics(rangeInput: TimeRange): UseTimeAnalyticsState {
       try {
         const result = await fetchTimeAnalytics(debouncedRange, controller.signal)
         setData(result.data)
-        setError(result.errorMessage ?? null)
+        setError(null)
       } catch (fetchError) {
         if (fetchError instanceof DOMException && fetchError.name === 'AbortError') {
           return
         }
         const message =
           fetchError instanceof Error ? fetchError.message : 'Nuk u arrit të përditësohen të dhënat.'
-        setData(buildFallbackPayload(debouncedRange, 'Po përdoren të dhëna fallback.'))
         setError(message)
       } finally {
         hasLoadedRef.current = true

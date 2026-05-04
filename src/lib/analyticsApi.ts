@@ -1,4 +1,3 @@
-import { buildFallbackPayload } from './analyticsAdapter'
 import type { AnalyticsPayload, TimeRange } from '../types/gis'
 
 const API_BASE = import.meta.env.VITE_GEOCOAST_API_BASE_URL ?? ''
@@ -6,7 +5,6 @@ const API_PATHS = ['/api/analytics/time-window', '/api/analytics']
 
 interface ApiResult {
   data: AnalyticsPayload
-  errorMessage?: string
 }
 
 function endpointUrl(path: string, range: TimeRange): string {
@@ -65,8 +63,5 @@ export async function fetchTimeAnalytics(range: TimeRange, signal?: AbortSignal)
     }
   }
 
-  return {
-    data: buildFallbackPayload(range, 'Po përdoren të dhëna të përkohshme (fallback).'),
-    errorMessage: lastError,
-  }
+  throw new Error(lastError)
 }

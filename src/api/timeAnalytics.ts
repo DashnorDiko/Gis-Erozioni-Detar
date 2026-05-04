@@ -1,7 +1,8 @@
-import { segmentizeLine, idwInterpolate } from './interpolation'
+import { idwInterpolate } from './interpolation'
 import {
   EROSION_SAMPLES,
   REGION_CONFIGS,
+  SHORELINE_FEATURES,
   SHORELINE_CORRIDOR_POINTS,
   WATER_SAMPLES,
   statusFromScore,
@@ -151,17 +152,6 @@ function interpolateWater(): InterpolationPoint[] {
   })
 }
 
-function interpolateErosion(): InterpolationPoint[] {
-  const periodSamples = erosionSamplesByComparisonPeriod()
-
-  return SHORELINE_CORRIDOR_POINTS.map((coordinate) => {
-    const value = idwInterpolate(coordinate, periodSamples.current, { power: 2, maxDistanceKm: 40, minPoints: 2 }) ?? 1.2
-    const previousValue = idwInterpolate(coordinate, periodSamples.baseline, { power: 2, maxDistanceKm: 40, minPoints: 2 }) ?? value
-
-    return { value, previousValue }
-  })
-}
-
 function buildWaterStations(waterInterpolated: InterpolationPoint[]): WaterStationAnalytics[] {
   return SHORELINE_CORRIDOR_POINTS.map((coordinate, index) => {
     const { value, previousValue } = waterInterpolated[index]
@@ -180,49 +170,77 @@ function buildWaterStations(waterInterpolated: InterpolationPoint[]): WaterStati
   })
 }
 
-function buildErosionSegments(erosionInterpolated: InterpolationPoint[]): ErosionSegmentAnalytics[] {
-  const corridorSegments = segmentizeLine(SHORELINE_CORRIDOR_POINTS)
+function midpointCoordinate(coordinates: [number, number][]): [number, number] {
+  const middleIndex = Math.floor(coordinates.length / 2)
+  return coordinates[middleIndex] ?? coordinates[0]
+}
 
-  return corridorSegments.map((segment) => {
-    const startValue = erosionInterpolated[segment.index].value
-    const endValue = erosionInterpolated[segment.index + 1].value
-    const currentValue = Number(((startValue + endValue) / 2).toFixed(2))
+function nearestSubZoneId(regionId: 'durres' | 'lezhe', coordinate: [number, number]): string {
+  const region = REGION_CONFIGS.find((item) => item.id === regionId)
+  if (!region || region.nenZona.length === 0) {
+    return 'unknown'
+  }
 
-    const startPrevious = erosionInterpolated[segment.index].previousValue
-    const endPrevious = erosionInterpolated[segment.index + 1].previousValue
-    const previousValue = (startPrevious + endPrevious) / 2
+  const [lat, lng] = coordinate
+  const sorted = [...region.nenZona].sort((left, right) => {
+    const leftDistance = (lat - left.qendra[0]) ** 2 + (lng - left.qendra[1]) ** 2
+    const rightDistance = (lat - right.qendra[0]) ** 2 + (lng - right.qendra[1]) ** 2
+    return leftDistance - rightDistance
+  })
 
-    const trendDelta = currentValue - previousValue
+  return sorted[0].id
+}
+
+function segmentRegionId(segmentId: string): 'durres' | 'lezhe' {
+  return segmentId.includes(':lezhe:') ? 'lezhe' : 'durres'
+}
+
+function buildErosionSegments(): ErosionSegmentAnalytics[] {
+  const periodSamples = erosionSamplesByComparisonPeriod()
+  const meanCurrent = mean(periodSamples.current.map((sample) => sample.value))
+  const meanBaseline = mean(periodSamples.baseline.map((sample) => sample.value))
+
+  return SHORELINE_FEATURES.map((feature, index) => {
+    const coordinate = midpointCoordinate(feature.coordinates)
+    const currentValue =
+      idwInterpolate(coordinate, periodSamples.current, { power: 2, maxDistanceKm: 55, minPoints: 2 }) ?? meanCurrent
+    const previousValue =
+      idwInterpolate(coordinate, periodSamples.baseline, { power: 2, maxDistanceKm: 55, minPoints: 2 }) ?? meanBaseline
+
+    const roundedCurrent = Number(currentValue.toFixed(2))
+    const trendDelta = roundedCurrent - previousValue
     const trend = trendFromDelta(trendDelta)
 
     return {
-      id: `erosion-segment-${segment.index + 1}`,
-      emri: `Segmenti ${segment.index + 1}`,
-      koordinata: [segment.start, segment.end],
-      pershkrimi: 'Interpolim IDW i zhvendosjes së vijës bregdetare përgjatë korridorit Durrës-Lezhë.',
-      ndryshimMetra: currentValue,
+      id: `erosion:${feature.regionId}:${feature.observationId}`,
+      emri: `${feature.zoneName} (${index + 1})`,
+      koordinata: feature.coordinates,
+      pershkrimi: 'Segment erozioni i lidhur drejtpërdrejt me vijën reale të bregdetit nga dataset-i i importuar.',
+      ndryshimMetra: roundedCurrent,
       trend,
-      anomali: currentValue >= 2.6 || trend === 'rritje',
+      anomali: roundedCurrent >= 2.6 || trend === 'rritje',
     }
   })
 }
 
-function regionIdForSegmentIndex(index: number): 'durres' | 'lezhe' {
-  if (index <= 7) {
-    return 'durres'
-  }
-  return 'lezhe'
-}
-
 function buildRegionAnalytics(stations: WaterStationAnalytics[], segments: ErosionSegmentAnalytics[]): RegionAnalytics[] {
+  const segmentToSubZone = new Map<string, string>()
+  segments.forEach((segment) => {
+    const regionId = segmentRegionId(segment.id)
+    const midpoint = midpointCoordinate(segment.koordinata)
+    segmentToSubZone.set(segment.id, nearestSubZoneId(regionId, midpoint))
+  })
+
   return REGION_CONFIGS.map((region) => {
     const regionStations = stations.filter((station) => {
       const index = Number(station.id.replace('corridor-water-', '')) - 1
-      return regionIdForSegmentIndex(Math.max(index, 0)) === region.id
+      if (index <= 7) {
+        return region.id === 'durres'
+      }
+      return region.id === 'lezhe'
     })
     const regionSegments = segments.filter((segment) => {
-      const index = Number(segment.id.replace('erosion-segment-', '')) - 1
-      return regionIdForSegmentIndex(Math.max(index, 0)) === region.id
+      return segmentRegionId(segment.id) === region.id
     })
 
     const averageWaterTrend = mean(regionStations.map((station) => station.trendDelta))
@@ -233,29 +251,7 @@ function buildRegionAnalytics(stations: WaterStationAnalytics[], segments: Erosi
 
     const nenZonaAnalytics = region.nenZona.map((subZone) => {
       const subZoneSegments = regionSegments.filter((segment) => {
-        const index = Number(segment.id.replace('erosion-segment-', '')) - 1
-        if (subZone.id === 'iliria') {
-          return index <= 1
-        }
-        if (subZone.id === 'shkembi-kavajes') {
-          return index >= 2 && index <= 3
-        }
-        if (subZone.id === 'golem') {
-          return index >= 4 && index <= 5
-        }
-        if (subZone.id === 'lalzi') {
-          return index >= 6 && index <= 7
-        }
-        if (subZone.id === 'shengjin') {
-          return index >= 8 && index <= 9
-        }
-        if (subZone.id === 'kuna-vain') {
-          return index >= 10 && index <= 11
-        }
-        if (subZone.id === 'tale') {
-          return index >= 12
-        }
-        return false
+        return segmentToSubZone.get(segment.id) === subZone.id
       })
 
       const subValue = Number(mean(subZoneSegments.map((segment) => segment.ndryshimMetra)).toFixed(2))
@@ -282,9 +278,8 @@ function buildRegionAnalytics(stations: WaterStationAnalytics[], segments: Erosi
 
 export function getInterpolatedTimeAnalytics(_query: TimeAnalyticsQuery): AnalyticsPayload {
   const waterInterpolated = interpolateWater()
-  const erosionInterpolated = interpolateErosion()
   const stacionetUjit = buildWaterStations(waterInterpolated)
-  const segmentetErozionit = buildErosionSegments(erosionInterpolated)
+  const segmentetErozionit = buildErosionSegments()
   const rajonet = buildRegionAnalytics(stacionetUjit, segmentetErozionit)
 
   const baselineDate = new Date(Date.UTC(BASELINE_COMPARISON_YEAR, 0, 1, 0, 0, 0, 0))

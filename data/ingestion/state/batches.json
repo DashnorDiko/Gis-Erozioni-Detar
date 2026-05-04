@@ -23,6 +23,30 @@
         "rejectedPath": "C:\\Users\\luism\\OneDrive\\Desktop\\GIS Erozoioni Detar\\data\\ingestion\\output\\shoreline\\rejected.json",
         "reportPath": "C:\\Users\\luism\\OneDrive\\Desktop\\GIS Erozoioni Detar\\data\\ingestion\\output\\shoreline\\report.json"
       }
+    },
+    {
+      "key": "shoreline:C:\\Users\\USER\\Desktop\\Gis\\data\\ingestion\\datset-instat\\shoreline-albania-real.geojson:fb80c6b0cf25d31e1adf7d89fba4229c31af545eca1b6f2b0c3b9171da877605",
+      "dataset": "shoreline",
+      "inputFile": "C:\\Users\\USER\\Desktop\\Gis\\data\\ingestion\\datset-instat\\shoreline-albania-real.geojson",
+      "inputHash": "fb80c6b0cf25d31e1adf7d89fba4229c31af545eca1b6f2b0c3b9171da877605",
+      "processedAt": "2026-05-04T10:33:25.518Z",
+      "outputs": {
+        "cleanPath": "C:\\Users\\USER\\Desktop\\Gis\\data\\ingestion\\output\\shoreline\\clean.json",
+        "rejectedPath": "C:\\Users\\USER\\Desktop\\Gis\\data\\ingestion\\output\\shoreline\\rejected.json",
+        "reportPath": "C:\\Users\\USER\\Desktop\\Gis\\data\\ingestion\\output\\shoreline\\report.json"
+      }
+    },
+    {
+      "key": "shoreline:C:\\Users\\USER\\Desktop\\Gis\\data\\ingestion\\datset-instat\\shoreline-albania-real.geojson:28fe4a3070c104728af66397bb623c07ab1c150df6ed2415cbf91a271606e923",
+      "dataset": "shoreline",
+      "inputFile": "C:\\Users\\USER\\Desktop\\Gis\\data\\ingestion\\datset-instat\\shoreline-albania-real.geojson",
+      "inputHash": "28fe4a3070c104728af66397bb623c07ab1c150df6ed2415cbf91a271606e923",
+      "processedAt": "2026-05-04T10:36:00.316Z",
+      "outputs": {
+        "cleanPath": "C:\\Users\\USER\\Desktop\\Gis\\data\\ingestion\\output\\shoreline\\clean.json",
+        "rejectedPath": "C:\\Users\\USER\\Desktop\\Gis\\data\\ingestion\\output\\shoreline\\rejected.json",
+        "reportPath": "C:\\Users\\USER\\Desktop\\Gis\\data\\ingestion\\output\\shoreline\\report.json"
+      }
     }
   ]
 }

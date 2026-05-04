@@ -1,15 +1,11 @@
 {
   "dataset": "shoreline",
-  "inputFile": "C:\\Users\\luism\\OneDrive\\Desktop\\GIS Erozoioni Detar\\data\\ingestion\\examples\\shoreline-sample.geojson",
-  "inputHash": "8776bd1d32cb8b3990c55b9d2270718dc6f6249ad1273625178bb766f20a4736",
-  "processedAt": "2026-05-03T10:02:34.508Z",
+  "inputFile": "C:\\Users\\USER\\Desktop\\Gis\\data\\ingestion\\datset-instat\\shoreline-albania-real.geojson",
+  "inputHash": "28fe4a3070c104728af66397bb623c07ab1c150df6ed2415cbf91a271606e923",
+  "processedAt": "2026-05-04T10:36:00.316Z",
   "totalRows": 3,
-  "validRows": 1,
-  "rejectedRows": 2,
-  "skippedAsDuplicateRows": 2,
-  "reasonCodeCounts": {
-    "INVALID_COORDINATE_BOUNDS": 1,
-    "DUPLICATE_ROW": 1,
-    "DUPLICATE_ENTITY": 1
-  }
+  "validRows": 3,
+  "rejectedRows": 0,
+  "skippedAsDuplicateRows": 0,
+  "reasonCodeCounts": {}
 }
